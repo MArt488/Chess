@@ -1,0 +1,2 @@
+The prepareStockfish Gradle task will automatically download Stockfish 19 here
+as libstockfish.so when you build. This file is not itself the engine.

@@ -1,0 +1,36 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'ru.maxim.chessstep'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'ru.maxim.chessstep'
+        minSdk 29
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+        ndk { abiFilters 'arm64-v8a' }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    packaging { jniLibs { useLegacyPackaging true } }
+}
+
+dependencies {
+    implementation 'com.github.bhlangonijr:chesslib:1.3.7'
+}
+
+// Stockfish is bundled as an executable JNI-lib entry, so Android permits execve
+// even on modern devices where running files copied into app data is restricted.
+tasks.register('prepareStockfish', Exec) {
+    def script = rootProject.file('tools/prepare_stockfish.py')
+    def windows = System.getProperty('os.name').toLowerCase().contains('win')
+    if (windows) commandLine 'py', '-3', script.absolutePath
+    else commandLine 'python3', script.absolutePath
+    workingDir rootProject.projectDir
+    inputs.file(script)
+    outputs.file(file('src/main/jniLibs/arm64-v8a/libstockfish.so'))
+}
+tasks.named('preBuild').configure { dependsOn tasks.named('prepareStockfish') }
